@@ -34,7 +34,7 @@ def low_stock(items, threshold=5):
 
     result.sort(key=lambda item: (item["qty"], item["name"]))
 
-    return [item[name]for item in result]
+    return [item["name"]for item in result]
         
 
 def by_category(items):
@@ -56,9 +56,9 @@ def most_valuable(items, n=3):
    result = []
 
    for item in items:
-       value = round(item["price"] * item["qty"], 2)
+       value = item["price"] * item["qty"]
 
-       result.append((item["name"], value))
+       result.append([item["name"], value])
 
        result.sort(key=lambda item: (-item[1], item[0]))
 
