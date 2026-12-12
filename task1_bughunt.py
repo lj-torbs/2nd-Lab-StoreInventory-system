@@ -20,6 +20,6 @@ def inventory_summary(items):
     for item in items:
         units += item["qty"]
         value += item["price"] * item["qty"]
-        if item["qty"] > 0:
+        if item["qty"] == 0:
             out = out + 1
     return units, round(value, 2), out
