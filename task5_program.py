@@ -28,3 +28,73 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+
+def format_price(amount):
+    return f"P{amount:,.2f}"
+
+def unit_price(price, qty):
+    if qty >= 50:
+        discounted = price * 0.80
+    elif qty >= 50:
+        discounted = price * 0.90
+    else:
+        discounted = price
+    return round(discounted, 2)
+
+k = int(input())
+stock = {}
+
+for _ in range(k):
+    line = input().strip()
+    sku, name, qty_str, price_str = line.split(",")
+    sku_key = sku.strip().upper()
+    stock[sku_key] = {
+        "sku": sku_key,
+        "name": name.strip(),
+        "qty": int(qty_str.strip()),
+        "price": float(price_str.strip()),
+    }
+
+m = int (input())
+accepted_count = 0
+rejected_count = 0
+total_revenue = 0.0
+
+for _ in range(m):
+    order_line = input().strip()
+    order_sku, order_qty_str = order_line.split(",")
+    sku_key = order_sku.strip().upper()
+    order_qty = int(order_qty_str.strip())
+
+    if sku_key not in stock:
+        print(f"REJECTED {sku_key}: unknown SKU")
+        rejected_count += 1
+    elif order_qty > stock[sku_key]["qty"]:
+        available =  stock[sku_key]["qty"]
+        print(f"REJECTED {sku_key}: only {available} left")
+        rejected_count += 1
+
+    else:
+        item = stock[sku_key]
+        final_unit_price = unit_price(item["price"], order_qty)
+        line_amount = round(final_unit_price * order_qty, 2)
+
+        item["qty"] -= order_qty
+        total_revenue += line_amount
+        accepted_count += 1
+
+        print(
+            f"OK {sku_key} {item['name']} x{order_qty} = {format_price(line_amount)}"
+        )
+
+        print("---")
+        print(f"Accepted: {accepted_count} Rejected: {rejected_count}")
+        print(f"Revenue: {format_price(total_revenue)}")
+        print(f"Remaining stock:")
+
+        for sku_key in sorted(stock.keys()):
+            item = stock[sku_key]
+            print(f"{sku_key} {item['name']}: {item['qty']}")
+
+            
+
