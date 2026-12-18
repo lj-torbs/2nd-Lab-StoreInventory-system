@@ -44,3 +44,146 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+
+
+def format_price(amount):
+    return f"P{amount:,.2f}"
+
+
+def run_stock_console():
+    stock = {}
+
+    while True:
+        command = input().strip()
+
+        if not command:
+            continue
+
+        parts = command.split()
+        action = parts[0].upper()
+
+        if action == "QUIT":
+            print("Bye")
+            break
+
+        elif action == "ADD":
+            if len(parts) < 5:
+                print("Missing details")
+                continue
+
+            sku = parts[1].upper()
+
+            try:
+                qty = int(parts[2])
+                if qty < 0:
+                    raise ValueError
+            except ValueError:
+                print("Invalid quantity")
+                continue
+
+            try:
+                price = float(parts[3])
+                if price <= 0:
+                    raise ValueError
+            except ValueError:
+                print("Invalid price")
+                continue
+
+            if sku in stock:
+                print(f"SKU exists: {sku}")
+                continue
+
+            name = " ".join(parts[4:]).title()
+
+            stock[sku] = {
+                "name": name,
+                "qty": qty,
+                "price": price
+            }
+
+            print(
+                f"Added: {name} ({sku}) x{qty} at {format_price(price)}"
+            )
+
+        elif action == "SELL":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+
+            sku = parts[1].upper()
+
+            try:
+                qty = int(parts[2])
+                if qty <= 0:
+                    raise ValueError
+            except ValueError:
+                print("Invalid quantity")
+                continue
+
+            if sku not in stock:
+                print(f"Unknown SKU: {sku}")
+                continue
+
+            if qty > stock[sku]["qty"]:
+                print(f"Not enough stock: only {stock[sku]['qty']} left")
+                continue
+
+            stock[sku]["qty"] -= qty
+
+            print(
+                f"Sold: {qty} x {stock[sku]['name']}. "
+                f"Left: {stock[sku]['qty']}"
+            )
+
+        elif action == "RESTOCK":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+
+            sku = parts[1].upper()
+
+            try:
+                qty = int(parts[2])
+                if qty <= 0:
+                    raise ValueError
+            except ValueError:
+                print("Invalid quantity")
+                continue
+
+            if sku not in stock:
+                print(f"Unknown SKU: {sku}")
+                continue
+
+            stock[sku]["qty"] += qty
+
+            print(
+                f"Restocked: {stock[sku]['name']} "
+                f"now {stock[sku]['qty']}"
+            )
+
+        elif action == "REPORT":
+            if not stock:
+                print("No items")
+                continue
+
+            total_value = 0
+
+            for sku in sorted(stock):
+                item = stock[sku]
+                item_value = item["price"] * item["qty"]
+                total_value += item_value
+
+                print(
+                    f"{sku} | {item['name']} | "
+                    f"{item['qty']} | {format_price(item['price'])}"
+                )
+
+            print(f"Total value: {format_price(total_value)}")
+
+        else:
+            print(f"Unknown command: {action}")
+
+
+if __name__ == "__main__":
+    run_stock_console()
+

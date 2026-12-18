@@ -28,3 +28,93 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+
+def format_price(amount):
+    return f"P{amount:,.2f}"
+
+
+def unit_price(base, qty, member=False):
+    if qty >= 50:
+        discount = 0.20
+    elif qty >= 10:
+        discount = 0.10
+    else:
+        discount = 0
+
+    price = base * (1 - discount)
+
+    if member:
+        price *= 0.95
+
+    return round(price, 2)
+
+
+def run_order_processor():
+    stock = {}
+
+    k = int(input())
+
+    for _ in range(k):
+        line = input().strip()
+        sku, name, qty, price = line.split(",")
+
+        sku = sku.strip().upper()
+        name = name.strip()
+        qty = int(qty.strip())
+        price = float(price.strip())
+
+        stock[sku] = {
+            "name": name,
+            "qty": qty,
+            "price": price
+        }
+
+    m = int(input())
+
+    accepted = 0
+    rejected = 0
+    revenue = 0
+
+    for _ in range(m):
+        line = input().strip()
+        sku, qty = line.split(",")
+
+        sku = sku.strip().upper()
+        qty = int(qty.strip())
+
+        if sku not in stock:
+            print(f"REJECTED {sku}: unknown SKU")
+            rejected += 1
+            continue
+
+        if qty > stock[sku]["qty"]:
+            print(f"REJECTED {sku}: only {stock[sku]['qty']} left")
+            rejected += 1
+            continue
+
+        price = stock[sku]["price"]
+        name = stock[sku]["name"]
+
+        amount = round(unit_price(price, qty) * qty, 2)
+
+        stock[sku]["qty"] -= qty
+
+        accepted += 1
+        revenue += amount
+
+        print(
+            f"OK {sku} {name} x{qty} = {format_price(amount)}"
+        )
+
+    print("---")
+    print(f"Accepted: {accepted} Rejected: {rejected}")
+    print(f"Revenue: {format_price(revenue)}")
+    print("Remaining stock:")
+
+    for sku in sorted(stock):
+        item = stock[sku]
+        print(f"{sku} {item['name']}: {item['qty']}")
+
+
+if __name__ == "__main__":
+    run_order_processor()
