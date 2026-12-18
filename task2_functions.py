@@ -24,22 +24,51 @@
 #      the name in capitals, a dash, and the number padded with zeros to 3 digits.
 #      The inputs can have extra spaces: "  usb c  cable " has three words.
 
-
+import math
 def format_price(amount):
     # TODO
+    return f"P{amount:,.2f}"
     pass
 
 
 def unit_price(base, qty, member=False):
     # TODO
-    pass
+    if qty >= 50:
+        price = base * 0.80
+    elif qty >= 10:
+        price = base * 0.90
+    else:
+        price = base
+
+    if member:
+        price = price * 0.95
+
+    return round(price, 2)
+   
 
 
 def shipping_fee(weight_kg, express=False):
     # TODO
-    pass
+     extra_kg = math.ceil(weight_kg) - 1
+     fee = 80 + (extra_kg * 25)
+    
+     if fee > 300:
+            fee = 300
+    
+     if express:
+            fee = fee * 2
+     return fee
+    
+     pass
 
 
 def make_sku(name, category, number):
     # TODO
+    category_code = category.strip()[:3].upper()
+
+    initials = ""
+    for word in name.split():
+        initials += word[0].upper()
+
+    return f"{category_code}-{initials}-{number:03d}"
     pass

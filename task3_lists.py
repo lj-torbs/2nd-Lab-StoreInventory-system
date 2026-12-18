@@ -26,25 +26,81 @@
 
 
 def low_stock(items, threshold=5):
+    low = []
+    for item in items:
+        if item["qty"] <= threshold:
+            low.append(item)
+
+    low.sort(key=lambda x: (x["qty"], x["name"]))
+
+    return [item["name"] for item in low]
+
     # TODO
     pass
 
 
 def by_category(items):
     # TODO
+    result = {}
+
+    for item in items:
+        category = item["category"]
+
+        if category not in result:
+            result[category] = []
+
+        result[category].append(item["name"])
+
+    for category in result:
+        result[category].sort()
+
+    return result
+
     pass
 
 
 def most_valuable(items, n=3):
     # TODO
+    values = []
+
+    for item in items:
+        stock_value = round(item["price"] * item["qty"], 2)
+        values.append((item["name"], stock_value))
+
+    values.sort(key=lambda x: (-x[1], x[0]))
+
+    return values[:n]
+
     pass
 
 
 def restock_plan(items, target=20):
     # TODO
+    result = {}
+
+    for item in items:
+        if item["qty"] < target:
+            result[item["name"]] = target - item["qty"]
+
+    return result
     pass
 
 
 def category_totals(items):
     # TODO
+    result = {}
+
+    for item in items:
+        category = item["category"]
+        stock_value = item["price"] * item["qty"]
+
+        if category not in result:
+            result[category] = 0
+
+        result[category] += stock_value
+
+    for category in result:
+        result[category] = round(result[category], 2)
+
+    return result
     pass
