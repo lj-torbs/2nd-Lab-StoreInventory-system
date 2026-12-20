@@ -28,3 +28,100 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+
+
+def format_price(amount):
+    return f"P{amount:,.2f}"
+
+
+def unit_price(base, qty):
+    if qty >= 50:
+        price = base * 0.80
+    elif qty >= 10:
+        price = base * 0.90
+    else:
+        price = base
+
+    return round(price, 2)
+
+
+def order_processor():
+    stock = {}
+
+    # Read the number of stock items
+    k = int(input())
+
+    # Read stock information
+    for _ in range(k):
+        sku, name, qty, price = input().split(",")
+
+        sku = sku.strip().upper()
+        name = name.strip()
+        qty = int(qty.strip())
+        price = float(price.strip())
+
+        stock[sku] = {
+            "name": name,
+            "qty": qty,
+            "price": price
+        }
+
+    # Read the number of orders
+    m = int(input())
+
+    accepted = 0
+    rejected = 0
+    revenue = 0
+
+    # Process each order
+    for _ in range(m):
+        sku, qty = input().split(",")
+
+        sku = sku.strip().upper()
+        qty = int(qty.strip())
+
+        # Check if SKU exists
+        if sku not in stock:
+            print(f"REJECTED {sku}: unknown SKU")
+            rejected += 1
+            continue
+
+        # Check available stock
+        if qty > stock[sku]["qty"]:
+            print(
+                f"REJECTED {sku}: only "
+                f"{stock[sku]['qty']} left"
+            )
+            rejected += 1
+            continue
+
+        # Calculate order amount
+        item = stock[sku]
+        price = unit_price(item["price"], qty)
+        amount = round(price * qty, 2)
+
+        # Update stock and revenue
+        stock[sku]["qty"] -= qty
+        revenue += amount
+        accepted += 1
+
+        print(
+            f"OK {sku} {item['name']} x{qty} "
+            f"= {format_price(amount)}"
+        )
+
+    # Display final report
+    print("---")
+    print(f"Accepted: {accepted} Rejected: {rejected}")
+    print(f"Revenue: {format_price(round(revenue, 2))}")
+    print("Remaining stock:")
+
+    for sku in sorted(stock):
+        item = stock[sku]
+        print(
+            f"{sku} {item['name']}: {item['qty']}"
+        )
+
+
+if __name__ == "__main__":
+    order_processor()
