@@ -25,26 +25,64 @@
 #      Dictionary: category -> total stock value of that category, rounded to 2 decimals.
 
 
+import copy
+
+
+def _stock_value(item):
+    return round(item["price"] * item["qty"], 2)
+
+
 def low_stock(items, threshold=5):
     # TODO
     pass
+    copied = copy.deepcopy(items)
+    filtered_items = [item for item in copied if item["qty"] <= threshold]
+    filtered_items.sort(key=lambda item: (item["qty"], item["name"]))
+    return [item["name"] for item in filtered_items]
 
 
 def by_category(items):
     # TODO
     pass
+    copied = copy.deepcopy(items)
+    grouped = {}
+    for item in copied:
+        category = item["category"]
+        grouped.setdefault(category, []).append(item["name"])
+        
+    for category in grouped:
+        grouped[category].sort()
+        
+    return dict(sorted(grouped.items()))
 
 
 def most_valuable(items, n=3):
     # TODO
     pass
+    copied = copy.deepcopy(items)
+    if n <= 0:
+        return[]
+    ranked = sorted(copied, key=lambda item: (-_stock_value(item), item["name"]))
+    return [(item["name"], _stock_value(item)) for item in ranked[:n]]
 
 
 def restock_plan(items, target=20):
     # TODO
     pass
+    copied = copy.deepcopy(items)
+    plan = {}
+    for item in copied:
+        if item["qty"] < target:
+            plan[item["name"]] = target - item["qty"]
+    return plan 
 
 
 def category_totals(items):
     # TODO
     pass
+    copied = copy.deepcopy(items)  
+    totals = {}
+    for item in copied:
+        category = item["category"]
+        totals[category] = round(totals.get(category, 0) + _stock_value(item), 2)   
+    return dict(sorted(totals.items()))
