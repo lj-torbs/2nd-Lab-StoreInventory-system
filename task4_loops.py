@@ -43,4 +43,111 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+from math import isfinite
+
+from task1_bughunt import inventory_summary
+from task2_functions import format_price
+
+
+def parse_quantity(text):
+    if not text.isdecimal():
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
+def add_item(stock, parts):
+    if len(parts) < 5:
+        print("Missing details")
+        return
+
+    sku = parts[1].upper()
+    qty = parse_quantity(parts[2])
+    if qty is None:
+        print("Invalid quantity")
+        return
+
+    try:
+        price = float(parts[3])
+    except ValueError:
+        print("Invalid price")
+        return
+    if not isfinite(price) or price <= 0:
+        print("Invalid price")
+        return
+    if sku in stock:
+        print(f"SKU exists: {sku}")
+        return
+
+    name = " ".join(parts[4:]).title()
+    stock[sku] = {"name": name, "qty": qty, "price": price}
+    print(f"Added: {name} ({sku}) x{qty} at {format_price(price)}")
+
+
+def update_stock(stock, command, parts):
+    if len(parts) < 3:
+        print("Missing details")
+        return
+    qty = parse_quantity(parts[2])
+    if qty is None or qty == 0:
+        print("Invalid quantity")
+        return
+
+    sku = parts[1].upper()
+    if sku not in stock:
+        print(f"Unknown SKU: {sku}")
+        return
+
+    item = stock[sku]
+    if command == "RESTOCK":
+        item["qty"] += qty
+        print(f"Restocked: {item['name']} now {item['qty']}")
+    elif qty > item["qty"]:
+        print(f"Not enough stock: only {item['qty']} left")
+    else:
+        item["qty"] -= qty
+        print(f"Sold: {qty} x {item['name']}. Left: {item['qty']}")
+
+
+def print_report(stock):
+    if not stock:
+        print("No items")
+        return
+
+    for sku in sorted(stock):
+        item = stock[sku]
+        price = format_price(item["price"])
+        print(f"{sku} | {item['name']} | {item['qty']} | {price}")
+
+    _, total, _ = inventory_summary(stock.values())
+    print(f"Total value: {format_price(total)}")
+
+
+def main():
+    stock = {}
+    while True:
+        try:
+            parts = input().split()
+        except EOFError:
+            break
+        if not parts:
+            continue
+
+        command = parts[0].upper()
+        if command == "QUIT":
+            print("Bye")
+            break
+        if command == "ADD":
+            add_item(stock, parts)
+        elif command in ("SELL", "RESTOCK"):
+            update_stock(stock, command, parts)
+        elif command == "REPORT":
+            print_report(stock)
+        else:
+            print(f"Unknown command: {command}")
+
+
+if __name__ == "__main__":
+    main()
