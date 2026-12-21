@@ -27,4 +27,90 @@
 #
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
-# TODO: write your program below
+# write your program below
+
+def unit_price(base, qty):
+    if qty >= 50:
+        price = base * 0.80
+    elif qty >= 10:
+        price = base * 0.90
+    else:
+        price = base
+
+    return round(price, 2)
+
+def format_price(amount):
+    return f"P{amount:,.2f}"
+
+
+stock = {}
+
+#READ STOCK ITEMS
+k = int(input())
+
+for i in range(k):
+    line = input().strip()
+    sku, name, qty, price = line.split(",")
+
+    sku = sku.strip().upper()
+    name = name.strip()
+    qty = int(qty.strip())
+    price = float(price.strip())
+
+    stock[sku] ={
+        "name": name,
+        "qty": qty,
+        "price": price
+    }
+
+# READ ORDERS
+m = int(input())
+
+accepted = 0
+rejected = 0
+revenue = 0
+
+for i in range(m):
+    line = input().strip()
+    sku, qty = line.split(",")
+
+    sku = sku.strip().upper()
+    qty = int(qty.strip())
+
+    if sku not in stock:
+        print(f"REJECTED {sku}: unknown SKU")
+        rejected += 1
+
+    elif qty > stock[sku]["qty"]:
+        print(
+            f"REJECTED {sku}: "
+            f"only {stock[sku]['qty']} left"
+        )
+        rejected += 1
+
+    else:
+        item = stock[sku]
+
+        price = unit_price(item["price"], qty)
+        amount = round(price * qty, 2)
+
+        item["qty"] -= qty
+
+        accepted += 1
+        revenue += amount
+
+        print(
+            f"OK {sku} {item['name']} "
+            f"x{qty} = {format_price(amount)}"
+        )
+
+# PRINT SUMMARY
+print("---")
+print(f"Accepted: {accepted} Rejected: {rejected}")
+print(f"Revenue: {format_price(round(revenue, 2))}")
+print("Remaining stock:")
+
+for sku in sorted(stock):
+    item = stock[sku]
+
+    print(f"{sku} {item['name']}: {item['qty']}")
