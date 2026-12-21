@@ -16,11 +16,23 @@ def view_items():
         print(f"{idx}. {item['name']} | Price: P{item['price']:,.2f} | Qty: {item['qty']}")
     print()
 
+def search_item():
+    query = input("Enter item name to search: ").strip().lower()
+    matches = [item for item in inventory if query in item["name"].lower()]
+    if not matches:
+        print(f"No items found matching '{query}'.\n")
+        return
+    print("\n--- Search Results ---")
+    for idx, item in enumerate(matches, start=1):
+        print(f"{idx}. {item['name']} | Price: P{item['price']:,.2f} | Qty: {item['qty']}")
+    print()
+
 def main():
     while True:
         print("=== Store Inventory Menu ===")
         print("1. Add a new item")
         print("2. View all items")
+        print("3. Search item by name")
         print("0. Exit")
         choice = input("Choose an option: ").strip()
 
@@ -28,6 +40,8 @@ def main():
             add_item()
         elif choice == "2":
             view_items()
+        elif choice == "3":
+            search_item()
         elif choice == "0":
             print("Goodbye!")
             break
