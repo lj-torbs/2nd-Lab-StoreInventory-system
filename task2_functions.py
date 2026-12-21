@@ -26,20 +26,60 @@
 
 
 def format_price(amount):
-    # TODO
-    pass
+    return f"P{amount:,.2f}"
 
 
 def unit_price(base, qty, member=False):
-    # TODO
-    pass
+    if qty >= 50:
+       price = base * 0.80
+    elif qty >= 10:
+       price = base * 0.90
+    else:
+        price = float(base)
 
+    if member:
+        price *= 0.95
+
+    return round(price, 2)    
 
 def shipping_fee(weight_kg, express=False):
-    # TODO
-    pass
+    if weight_kg <= 1:
+        fee = 80
+    else:
+       
+        extra_kg = -int(-(weight_kg - 1) // 1)
+        fee = 80 + extra_kg * 25
 
+    fee = min(fee, 300)
+
+    if express:
+        fee *= 2
+
+    return fee
+
+    
 
 def make_sku(name, category, number):
-    # TODO
-    pass
+    cat_prefix = "".join(category.split())[:3].upper()
+    
+    initials = "".join(word[0].upper() for word in name.split())
+    
+    return f"{cat_prefix}-{initials}-{number:03d}"
+
+if __name__ == "__main__":
+    assert format_price(1250.5) == "P1,250.50"
+    assert format_price(0) == "P0.00"
+
+    assert unit_price(100, 10, member=True) == 85.5
+    assert unit_price(100, 50) == 80.0
+    assert unit_price(100, 5, member=True) == 95.0
+
+    assert shipping_fee(0.5) == 80
+    assert shipping_fee(1.2) == 105
+    assert shipping_fee(3) == 130
+    assert shipping_fee(20) == 300
+    assert shipping_fee(20, express=True) == 600
+
+    assert make_sku("wireless mouse", "Computer Accessories", 7) == "COM-WM-007"
+    assert make_sku("  usb c  cable ", "  peripherals ", 42) == "PER-UCC-042"
+    print("All tests passed!")
