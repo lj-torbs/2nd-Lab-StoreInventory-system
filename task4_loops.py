@@ -44,3 +44,98 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+
+import math
+
+stock = {}
+
+def money(amount):
+    return f"P{amount:,.2f}"
+
+while True:
+    parts = input().split()
+
+    if not parts:
+        continue
+
+    command = parts[0].upper()
+
+    if command == "QUIT":
+        print("Bye")
+        break
+
+    elif command == "ADD":
+        if len(parts) < 5:
+            print("Missing details")
+            continue
+            
+        sku = parts[1].upper()
+
+        try:
+            qty = int(parts[2])
+        except ValueError:
+            qty = -1
+        if qty < 0:
+            print("Invalid quantity")
+            continue
+
+        try:
+            price = float(parts[3])
+        except ValueError:
+            price = 0
+        if not math.isfinite(price) or price <= 0:
+            print("Invalid price")
+            continue
+
+        if sku in stock:
+            print(f"SKU exists: {sku}")
+            continue
+
+        name = " ".join(parts[4:]).title()
+        stock[sku] = {"name": name, "qty": qty, "price": price}
+        print(f"Added: {name} ({sku}) x{qty} at {money(price)}")
+
+    elif command == "SELL" or command == "RESTOCK":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+
+        sku = parts[1].upper()
+
+        try:
+            qty = int(parts[2])
+        except ValueError:
+            qty = 0
+        if qty <= 0:
+            print("Invalid quantity")
+            continue
+
+        if sku not in stock:
+            print(f"Unknown SKU: {sku}")
+            continue
+
+        item = stock[sku]
+
+        if command == "RESTOCK":
+            item["qty"] += qty
+            print(f"Restocked: {item['name']} now {item['qty']}")
+        elif qty > item["qty"]:
+            print(f"Not enough stock: only {item['qty']} left")
+        else:
+            item["qty"] -= qty
+            print(f"Sold: {qty} x {item['name']}. Left: {item['qty']}")
+
+    elif command == "REPORT":
+        if not stock:
+            print("No items")
+            continue
+
+        total = 0
+        for sku in sorted(stock):
+            item = stock[sku]
+            print(f"{sku} | {item['name']} | {item['qty']} | {money(item['price'])}")
+            total += item["price"] * item["qty"]
+        print(f"Total value: {money(total)}")
+
+    else:
+        print(f"Unknown command: {command}")
