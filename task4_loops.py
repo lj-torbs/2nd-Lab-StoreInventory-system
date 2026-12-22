@@ -44,3 +44,125 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+def fmt_money(amount):
+    return f"P{amount:,.2f}"
+
+
+def parse_int(text):
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
+def parse_float(text):
+    try:
+        value = float(text)
+    except ValueError:
+        return None
+    if value != value or value in (float("inf"), float("-inf")):
+        return None
+    return value
+
+
+def main():
+    stock = {}
+
+    while True:
+        try:
+            raw = input()
+        except EOFError:
+            break
+
+        line = raw.strip()
+        if not line:
+            continue
+
+        parts = line.split()
+        cmd = parts[0].upper()
+
+        if cmd == "QUIT":
+            print("Bye")
+            break
+
+        elif cmd == "REPORT":
+            if not stock:
+                print("No items")
+            else:
+                total_value = 0.0
+                for sku in sorted(stock):
+                    item = stock[sku]
+                    item_value = item["price"] * item["qty"]
+                    total_value += item_value
+                    print(f"{sku} | {item['name']} | {item['qty']} | {fmt_money(item['price'])}")
+                print(f"Total value: {fmt_money(total_value)}")
+
+        elif cmd == "ADD":
+            if len(parts) < 5:
+                print("Missing details")
+                continue
+
+            sku = parts[1].upper()
+            qty = parse_int(parts[2])
+            price = parse_float(parts[3])
+            name = " ".join(parts[4:]).title()
+
+            if qty is None or qty <= 0:
+                print("Invalid quantity")
+                continue
+            if price is None or price <= 0:
+                print("Invalid price")
+                continue
+            if sku in stock:
+                print(f"SKU exists: {sku}")
+                continue
+
+            stock[sku] = {"name": name, "qty": qty, "price": price}
+            print(f"Added: {name} ({sku}) x{qty} at {fmt_money(price)}")
+
+        elif cmd == "SELL":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+
+            sku = parts[1].upper()
+            qty = parse_int(parts[2])
+
+            if qty is None or qty <= 0:
+                print("Invalid quantity")
+                continue
+            if sku not in stock:
+                print(f"Unknown SKU: {sku}")
+                continue
+
+            item = stock[sku]
+            if qty > item["qty"]:
+                print(f"Not enough stock: only {item['qty']} left")
+                continue
+
+            item["qty"] -= qty
+            print(f"Sold: {qty} x {item['name']}. Left: {item['qty']}")
+
+        elif cmd == "RESTOCK":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+
+            sku = parts[1].upper()
+            qty = parse_int(parts[2])
+
+            if qty is None or qty <= 0:
+                print("Invalid quantity")
+                continue
+            if sku not in stock:
+                print(f"Unknown SKU: {sku}")
+                continue
+
+            item = stock[sku]
+            item["qty"] += qty
+            print(f"Restocked: {item['name']} now {item['qty']}")
+
+        else:
+            print(f"Unknown command: {cmd}")
+
+main()
