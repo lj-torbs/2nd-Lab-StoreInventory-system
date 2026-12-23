@@ -27,4 +27,70 @@
 #
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
-# TODO: write your program below
+def format_price(amount):
+    return f"P{amount:,.2f}"
+
+
+def unit_price(base, qty):
+    if qty >= 50:
+        price = base * 0.80
+    elif qty >= 10:
+        price = base * 0.90
+    else:
+        price = base
+    return round(price, 2)
+
+
+def read_stock():
+    stock = {}
+    for _ in range(int(input())):
+        sku, name, qty, price = input().split(",")
+        stock[sku.strip().upper()] = {
+            "name": name.strip(),
+            "qty": int(qty),
+            "price": float(price),
+        }
+    return stock
+
+
+def process_orders(stock):
+    accepted = 0
+    rejected = 0
+    revenue = 0
+
+    for _ in range(int(input())):
+        sku, qty = input().split(",")
+        sku = sku.strip().upper()
+        qty = int(qty)
+
+        if sku not in stock:
+            print(f"REJECTED {sku}: unknown SKU")
+            rejected += 1
+        elif qty > stock[sku]["qty"]:
+            print(f"REJECTED {sku}: only {stock[sku]['qty']} left")
+            rejected += 1
+        else:
+            item = stock[sku]
+            amount = round(unit_price(item["price"], qty) * qty, 2)
+            item["qty"] -= qty
+            revenue += amount
+            accepted += 1
+            print(f"OK {sku} {item['name']} x{qty} = {format_price(amount)}")
+
+    return accepted, rejected, revenue
+
+
+def main():
+    stock = read_stock()
+    accepted, rejected, revenue = process_orders(stock)
+
+    print("---")
+    print(f"Accepted: {accepted} Rejected: {rejected}")
+    print(f"Revenue: {format_price(revenue)}")
+    print("Remaining stock:")
+    for sku in sorted(stock):
+        print(f"{sku} {stock[sku]['name']}: {stock[sku]['qty']}")
+
+
+if __name__ == "__main__":
+    main()

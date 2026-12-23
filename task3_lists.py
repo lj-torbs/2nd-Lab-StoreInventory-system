@@ -25,26 +25,42 @@
 #      Dictionary: category -> total stock value of that category, rounded to 2 decimals.
 
 
+def stock_value(item):
+    return round(item["price"] * item["qty"], 2)
+
+
 def low_stock(items, threshold=5):
-    # TODO
-    pass
+    low = [item for item in items if item["qty"] <= threshold]
+    low.sort(key=lambda item: (item["qty"], item["name"]))
+    return [item["name"] for item in low]
 
 
 def by_category(items):
-    # TODO
-    pass
+    groups = {}
+    for item in items:
+        groups.setdefault(item["category"], []).append(item["name"])
+    for names in groups.values():
+        names.sort()
+    return groups
 
 
 def most_valuable(items, n=3):
-    # TODO
-    pass
+    pairs = [(item["name"], stock_value(item)) for item in items]
+    pairs.sort(key=lambda pair: (-pair[1], pair[0]))
+    return pairs[:n]
 
 
 def restock_plan(items, target=20):
-    # TODO
-    pass
+    return {
+        item["name"]: target - item["qty"]
+        for item in items
+        if item["qty"] < target
+    }
 
 
 def category_totals(items):
-    # TODO
-    pass
+    totals = {}
+    for item in items:
+        category = item["category"]
+        totals[category] = totals.get(category, 0) + stock_value(item)
+    return {category: round(total, 2) for category, total in totals.items()}
