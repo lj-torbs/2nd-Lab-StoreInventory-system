@@ -18,8 +18,17 @@ def inventory_summary(items):
     value = 0
     out = 0
     for item in items:
-        units = item["qty"]
-        value = value + item["price"] + item["qty"]
-        if item["qty"] > 0:
+        units = units + item["qty"]
+        value = value + item["price"] * item["qty"]
+        if item["qty"] == 0:
             out = out + 1
     return units, round(value, 2), out
+items = [
+    {"sku": "BK-001", "name": "Atlas", "qty": 3, "price": 300.0, "category": "Books"},
+    {"sku": "BK-002", "name": "Python", "qty": 2, "price": 250.0, "category": "Books"},
+    {"sku": "BK-003", "name": "Java", "qty": 0, "price": 400.0, "category": "Books"}
+]
+
+print(inventory_summary(items))
+
+
