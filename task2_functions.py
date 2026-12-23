@@ -25,21 +25,47 @@
 #      The inputs can have extra spaces: "  usb c  cable " has three words.
 
 
-def format_price(amount):
-    # TODO
-    pass
+import math
 
+def format_price(amount):
+    return f"P{amount:,.2f}"
 
 def unit_price(base, qty, member=False):
-    # TODO
-    pass
+    if qty >= 50:
+        price = base * 0.80
+    elif qty >= 10:
+        price = base * 0.90
+    else:
+        price = base
 
+    if member:
+        price *= 0.95
+
+    return round(price, 2)
 
 def shipping_fee(weight_kg, express=False):
-    # TODO
-    pass
+    if weight_kg <= 1:
+        fee = 80
+    else:
+        extra_kg = math.ceil(weight_kg - 1)
+        fee = 80 + extra_kg * 25
 
+    fee = min(fee, 300)
+
+    if express:
+        fee *= 2
+
+    return fee
 
 def make_sku(name, category, number):
-    # TODO
-    pass
+    category_code = category.strip()[:3].upper()
+    name_code = "".join(word[0].upper() for word in name.split())
+    return f"{category_code}-{name_code}-{number:03d}"
+
+if __name__ == "__main__":
+    print(format_price(1250.5))                              # P1,250.50
+    print(unit_price(100, 10, member=True))                  # 85.5
+    print(shipping_fee(3))                                   # 130
+    print(shipping_fee(1.2))                                 # 105
+    print(make_sku("wireless mouse", "Computer Accessories", 7))  # COM-WM-007
+    print(make_sku("  usb c  cable ", "Computer Accessories", 7)) # COM-UCC-007
