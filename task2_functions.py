@@ -24,22 +24,77 @@
 #      the name in capitals, a dash, and the number padded with zeros to 3 digits.
 #      The inputs can have extra spaces: "  usb c  cable " has three words.
 
-
 def format_price(amount):
-    # TODO
-    pass
+    # Format the amount as Philippine Peso with a comma separator
+    # and exactly two decimal places
+    return "P{:,.2f}".format(amount)
 
 
 def unit_price(base, qty, member=False):
-    # TODO
-    pass
+    # Start with the original base price
+    price = base
+
+    # Apply a 20% discount if the quantity is 50 or more
+    if qty >= 50:
+        price = price * 0.80
+
+    # Apply a 10% discount if the quantity is 10 or more
+    elif qty >= 10:
+        price = price * 0.90
+
+    # Apply an additional 5% discount for members
+    if member:
+        price = price * 0.95
+
+    # Round the final price to two decimal places
+    return round(price, 2)
 
 
 def shipping_fee(weight_kg, express=False):
-    # TODO
-    pass
+    # Set the shipping fee to P80 for packages weighing 1 kg or less
+    if weight_kg <= 1:
+        fee = 80
+    else:
+        # Get the whole number part of the package weight
+        extra = int(weight_kg)
+
+        # Round up if the weight has a decimal part
+        if weight_kg > extra:
+            extra = extra + 1
+
+        # Add P25 for every additional kilogram after the first kg
+        fee = 80 + (extra - 1) * 25
+
+    # Limit the regular shipping fee to a maximum of P300
+    if fee > 300:
+        fee = 300
+
+    # Double the shipping fee if express delivery is selected
+    if express:
+        fee = fee * 2
+
+    # Return the final shipping fee
+    return fee
 
 
 def make_sku(name, category, number):
-    # TODO
-    pass
+    # Get the first three letters of the category and convert them to uppercase
+    category_code = category.strip()[:3].upper()
+
+    # Split the product name into individual words
+    words = name.split()
+
+    # Initialize an empty string for the product initials
+    initials = ""
+
+    # Get the first letter of each word and convert it to uppercase
+    for word in words:
+        initials = initials + word[0].upper()
+
+    # Convert the product number to a string and add leading zeros
+    # until it contains at least three digits
+    number_code = str(number).zfill(3)
+
+    # Combine the category code, product initials, and number
+    # to create the final SKU (Stock Keeping Unit)
+    return category_code + "-" + initials + "-" + number_code

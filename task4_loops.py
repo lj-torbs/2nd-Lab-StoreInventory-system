@@ -44,3 +44,214 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+
+# Formats a number as Philippine Peso with commas and 2 decimal places
+def format_price(amount):
+    return "P{:,.2f}".format(amount)
+
+
+# Creates an empty dictionary to store all inventory items
+# Each SKU will be used as the key
+items = {}
+
+
+# Keeps the program running until the user enters QUIT
+while True:
+
+    # Gets a command from the user and removes extra spaces
+    command = input().strip()
+
+    # Skips empty input and returns to the beginning of the loop
+    if command == "":
+        continue
+
+    # Splits the command into separate parts
+    parts = command.split()
+
+    # Gets the first part as the action and converts it to uppercase
+    action = parts[0].upper()
+
+
+    # QUIT COMMAND: Ends the program
+    if action == "QUIT":
+        print("Bye")
+        break
+
+
+    # ADD COMMAND: Adds a new item to the inventory
+    elif action == "ADD":
+
+        # Checks if all required details are provided
+        if len(parts) < 5:
+            print("Missing details")
+            continue
+
+        # Gets the SKU and converts it to uppercase
+        sku = parts[1].upper()
+
+        # Converts the quantity into an integer
+        try:
+            qty = int(parts[2])
+        except ValueError:
+            print("Invalid quantity")
+            continue
+
+        # Quantity cannot be negative
+        if qty < 0:
+            print("Invalid quantity")
+            continue
+
+        # Converts the price into a decimal number
+        try:
+            price = float(parts[3])
+        except ValueError:
+            print("Invalid price")
+            continue
+
+        # Price must be greater than zero
+        if price <= 0:
+            print("Invalid price")
+            continue
+
+        # Prevents adding an item with an SKU that already exists
+        if sku in items:
+            print("SKU exists:", sku)
+            continue
+
+        # Combines the remaining parts into the item name
+        # title() capitalizes the first letter of each word
+        name = " ".join(parts[4:]).title()
+
+        # Saves the new item in the dictionary
+        items[sku] = {
+            "name": name,
+            "qty": qty,
+            "price": price
+        }
+
+        # Displays the details of the newly added item
+        print(
+            "Added:", name, "(" + sku + ")",
+            "x" + str(qty),
+            "at", format_price(price)
+        )
+
+
+    # SELL COMMAND: Removes a quantity from the inventory
+    elif action == "SELL":
+
+        # Checks if the SKU and quantity are provided
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+
+        # Gets the SKU and converts it to uppercase
+        sku = parts[1].upper()
+
+        # Converts the selling quantity into an integer
+        try:
+            qty = int(parts[2])
+        except ValueError:
+            print("Invalid quantity")
+            continue
+
+        # Selling quantity must be greater than zero
+        if qty <= 0:
+            print("Invalid quantity")
+            continue
+
+        # Checks if the SKU exists in the inventory
+        if sku not in items:
+            print("Unknown SKU:", sku)
+            continue
+
+        # Checks if there is enough stock for the sale
+        if qty > items[sku]["qty"]:
+            print("Not enough stock: only", items[sku]["qty"], "left")
+            continue
+
+        # Subtracts the sold quantity from the available stock
+        items[sku]["qty"] -= qty
+
+        # Displays the sold quantity and remaining stock
+        print("Sold:", qty, "x", items[sku]["name"] + ".", "Left:", items[sku]["qty"])
+
+
+    # RESTOCK COMMAND: Adds more quantity to an existing item
+    elif action == "RESTOCK":
+
+        # Checks if the SKU and quantity are provided
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+
+        # Gets the SKU and converts it to uppercase
+        sku = parts[1].upper()
+
+        # Converts the restock quantity into an integer
+        try:
+            qty = int(parts[2])
+        except ValueError:
+            print("Invalid quantity")
+            continue
+
+        # Restock quantity must be greater than zero
+        if qty <= 0:
+            print("Invalid quantity")
+            continue
+
+        # Checks if the SKU exists in the inventory
+        if sku not in items:
+            print("Unknown SKU:", sku)
+            continue
+
+        # Adds the new quantity to the existing stock
+        items[sku]["qty"] += qty
+
+        # Displays the updated stock quantity
+        print(
+            "Restocked:",
+            items[sku]["name"],
+            "now", items[sku]["qty"]
+        )
+
+
+    # REPORT COMMAND: Displays all inventory items and their total value
+    elif action == "REPORT":
+
+        # Checks if the inventory is empty
+        if len(items) == 0:
+            print("No items")
+            continue
+
+        # Initializes the total inventory value
+        total_value = 0
+
+        # Sorts the SKUs alphabetically before displaying the items
+        for sku in sorted(items):
+
+            # Gets the details of the current item
+            item = items[sku]
+
+            # Calculates the total value of this item's stock
+            # Formula: price multiplied by quantity
+            stock_value = item["price"] * item["qty"]
+
+            # Adds the item's stock value to the overall total
+            total_value += stock_value
+
+            # Displays the item's SKU, name, quantity, and unit price
+            print(
+                sku + " |",
+                item["name"] + " |",
+                item["qty"], "|",
+                format_price(item["price"])
+            )
+
+        # Displays the total value of all inventory items
+        print("Total value:", format_price(total_value))
+
+
+    # Handles commands that are not recognized
+    else:
+        print("Unknown command:", action)

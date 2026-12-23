@@ -12,14 +12,24 @@
 # Keep the function name and its parameter. Do not call input() in this file.
 #
 # Your commit message must say what the bugs were (example: "Fix inventory_summary bugs: ...").
-
 def inventory_summary(items):
+    # Initialize variables to store total units, total inventory value, and out-of-stock items
     units = 0
     value = 0
     out = 0
+
+    # Loop through each item in the inventory list
     for item in items:
-        units = item["qty"]
-        value = value + item["price"] + item["qty"]
-        if item["qty"] > 0:
+        # Add the item's quantity to the total number of units
+        units = units + item["qty"]
+
+        # Calculate the item's total value and add it to the inventory value
+        value = value + (item["price"] * item["qty"])
+
+        # Check if the items quantity is zero
+        if item["qty"] == 0:
             out = out + 1
+
+    # Return total units, total inventory value rounded to 2 decimal places,
+    # and the number of out-of-stock items
     return units, round(value, 2), out
