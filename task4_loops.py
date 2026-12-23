@@ -43,4 +43,113 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+def format_price(amount):
+    return "P" + "{:,.2f}".format(amount)
+
+items = {}
+
+while True:
+    command = input().strip()
+    if not command:
+        continue
+    parts = command.split()
+    cmd_word = parts[0].upper()
+
+    if cmd_word == "QUIT":
+        print("Bye")
+        break
+
+    elif cmd_word == "ADD":
+        if len(parts) < 5:
+            print("Missing details")
+            continue
+        sku = parts[1].upper()
+        qty_str = parts[2]
+        price_str = parts[3]
+        name = " ".join(parts[4:]).title()
+
+        try:
+            qty = int(qty_str)
+            if qty < 0:
+                raise ValueError
+        except ValueError:
+            print("Invalid quantity")
+            continue
+
+        try:
+            price = float(price_str)
+            if price <= 0:
+                raise ValueError
+        except ValueError:
+            print("Invalid price")
+            continue
+
+        if sku in items:
+            print(f"SKU exists: {sku}")
+            continue
+
+        items[sku] = {"name": name, "qty": qty, "price": price}
+        print(f"Added: {name} ({sku}) x{qty} at {format_price(price)}")
+
+    elif cmd_word == "SELL":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        sku = parts[1].upper()
+        qty_str = parts[2]
+
+        try:
+            qty = int(qty_str)
+            if qty <= 0:
+                raise ValueError
+        except ValueError:
+            print("Invalid quantity")
+            continue
+
+        if sku not in items:
+            print(f"Unknown SKU: {sku}")
+            continue
+
+        if qty > items[sku]["qty"]:
+            print(f"Not enough stock: only {items[sku]['qty']} left")
+            continue
+
+        items[sku]["qty"] -= qty
+        print(f"Sold: {qty} x {items[sku]['name']}. Left: {items[sku]['qty']}")
+
+    elif cmd_word == "RESTOCK":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        sku = parts[1].upper()
+        qty_str = parts[2]
+
+        try:
+            qty = int(qty_str)
+            if qty <= 0:
+                raise ValueError
+        except ValueError:
+            print("Invalid quantity")
+            continue
+
+        if sku not in items:
+            print(f"Unknown SKU: {sku}")
+            continue
+        items[sku]["qty"] += qty
+        print(f"Restocked: {items[sku]['name']} now {items[sku]['qty']}")
+
+    elif cmd_word == "REPORT":
+        if not items:
+            print("No items")
+            continue
+        total_value = 0
+        for sku in sorted(items.keys()):
+            item = items[sku]
+            stock_value = item["qty"] * item["price"]
+            total_value += stock_value
+            print(f"{sku} | {item['name']} | {item['qty']} | {format_price(item['price'])}")
+        print(f"Total value: {format_price(total_value)}")
+
+    else:
+        print(f"Unknown command: {cmd_word}")
+        
