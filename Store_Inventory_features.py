@@ -30,6 +30,10 @@ def add_item(items):
 def search_item(items):
     search_name = input("Enter item name to search: ").strip().lower()
 
+    if not search_name:
+        print("Please enter an item name.")
+        return
+
     found = False
 
     for item in items:
@@ -43,6 +47,18 @@ def search_item(items):
         print("Item not found.")
 
 
+def remove_item(items):
+    name = input("Enter item name to remove: ").strip().lower()
+
+    for item in items:
+        if item["name"].lower() == name:
+            items.remove(item)
+            print(f"{item['name']} removed successfully!")
+            return
+
+    print("Item not found.")
+
+
 def main():
     inventory = []
 
@@ -50,9 +66,10 @@ def main():
         print("\n===== STORE INVENTORY SYSTEM =====")
         print("1. Add New Item")
         print("2. Search for Item")
-        print("3. Exit")
+        print("3. Remove Item")
+        print("4. Exit")
 
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
 
         if choice == "1":
             add_item(inventory)
@@ -61,6 +78,9 @@ def main():
             search_item(inventory)
 
         elif choice == "3":
+            remove_item(inventory)
+
+        elif choice == "4":
             print("Exiting program...")
             break
 
