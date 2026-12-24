@@ -26,20 +26,79 @@
 
 
 def format_price(amount):
-    # TODO
+    return f"P{amount:,.2f}"
     pass
+    # Adds P, commas for thousands, and 2 decimal places
 
 
 def unit_price(base, qty, member=False):
-    # TODO
+    if qty >= 50:
+        base *= 0.80
+        # Gives 20% discount for 50 or more items
+
+    elif qty >= 10:
+        base *= 0.90
+        # Gives 10% discount for 10 to 49 items
+
+    if member:
+        base *= 0.95
+        # Gives an additional 5% discount to members
+
+    return round(base, 2)
     pass
+    # Returns the final price rounded to 2 decimal places
 
 
 def shipping_fee(weight_kg, express=False):
-    # TODO
+    if weight_kg <= 1:
+        fee = 80
+        # Charges 80 for the first kilogram
+
+    else:
+        extra_kg = int(weight_kg - 1)
+
+        if weight_kg - 1 > extra_kg:
+            extra_kg += 1
+            # Adds another kilogram if there is a remaining fraction
+
+        fee = 80 + (extra_kg * 25)
+        # Adds 25 for every extra kilogram
+
+    fee = min(fee, 300)
+    # Makes sure the regular shipping fee does not exceed 300
+
+    if express:
+        fee *= 2
+        # Doubles the fee if express shipping is selected
+
+    return fee
     pass
+    # Returns the final shipping fee
 
 
 def make_sku(name, category, number):
-    # TODO
+    category_code = category.strip()[:3].upper()
+    # Gets the first 3 letters of the category in uppercase
+
+    words = name.split()
+    # Separates the name into individual words
+
+    name_code = ""
+
+    for word in words:
+        name_code += word[0].upper()
+        # Gets the first letter of each word
+
+    return f"{category_code}-{name_code}-{number:03d}"
     pass
+    # Combines the category, name initials, and 3-digit number
+
+
+if __name__ == "__main__":
+    print(format_price(850.75))
+    print(unit_price(200, 5, member=False))
+    print(shipping_fee(5))
+    print(shipping_fee(2.5))
+    print(make_sku("gaming keyboard", "Electronics", 3))
+    # Tests the four functions and displays their results
+
