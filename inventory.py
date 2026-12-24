@@ -6,6 +6,7 @@ quantities = []
 
 while True:
     print("1. Add item")
+    print("2. View items")
     print("0. Exit")
     choice = input("Enter choice: ")
 
@@ -17,6 +18,9 @@ while True:
         prices.append(price)
         quantities.append(quantity)
         print("Item added!")
+    elif choice == "2":
+        for i in range(len(names)):
+            print(names[i], prices[i], quantities[i])
     elif choice == "0":
         break
     else:
