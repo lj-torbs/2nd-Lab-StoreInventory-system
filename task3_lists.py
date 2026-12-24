@@ -26,25 +26,64 @@
 
 
 def low_stock(items, threshold=5):
-    # TODO
-    pass
+    filtered = [item for item in items if item["qty"] <= threshold]
+    sorted_items = sorted(filtered, key=lambda x: (x["qty"], x["name"]))
+    return [item["name"] for item in sorted_items]
 
 
 def by_category(items):
-    # TODO
-    pass
+    grouped = {}
+    for item in items:
+        cat = item["category"]
+        if cat not in grouped:
+            grouped[cat] = []
+        grouped[cat].append(item["name"])
+
+    for cat in grouped:
+        grouped[cat].sort()
+
+    return grouped
 
 
 def most_valuable(items, n=3):
-    # TODO
-    pass
+    valued = [
+        (item["name"], round(item["price"] * item["qty"], 2))
+        for item in items
+    ]
+    sorted_valued = sorted(valued, key=lambda x: (-x[1], x[0]))
+    return sorted_valued[:n]
 
 
 def restock_plan(items, target=20):
-    # TODO
-    pass
+    return {
+        item["name"]: target - item["qty"]
+        for item in items
+        if item["qty"] < target
+    }
 
 
 def category_totals(items):
-    # TODO
-    pass
+    totals = {}
+    for item in items:
+        cat = item["category"]
+        val = item["price"] * item["qty"]
+        totals[cat] = totals.get(cat, 0) + val
+
+    return {cat: round(total, 2) for cat, total in totals.items()}
+
+
+
+if __name__ == "__main__":
+    sample_items = [
+        {"sku": "BK-001", "name": "Python Book", "qty": 3, "price": 450.0, "category": "Books"},
+        {"sku": "EL-002", "name": "Wireless Mouse", "qty": 0, "price": 199.5, "category": "Electronics"},
+        {"sku": "ST-003", "name": "Gel Pen", "qty": 25, "price": 25.0, "category": "Stationery"},
+        {"sku": "BK-004", "name": "Data Structures", "qty": 5, "price": 600.0, "category": "Books"},
+        {"sku": "EL-005", "name": "USB Cable", "qty": 12, "price": 150.0, "category": "Electronics"},
+    ]
+
+    print("Low stock (<= 5):", low_stock(sample_items, threshold=5))
+    print("By category:", by_category(sample_items))
+    print("Top 3 most valuable:", most_valuable(sample_items, n=3))
+    print("Restock plan (target=20):", restock_plan(sample_items, target=20))
+    print("Category totals:", category_totals(sample_items))
