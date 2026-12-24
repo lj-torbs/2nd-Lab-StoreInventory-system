@@ -26,20 +26,42 @@
 
 
 def format_price(amount):
-    # TODO
-    pass
+    return f"P{amount:,.2f}"
 
 
 def unit_price(base, qty, member=False):
-    # TODO
-    pass
+    if qty >= 50:
+        price = base * 0.80
+    elif qty >= 10:
+        price = base * 0.90
+    else:
+        price = base
+
+    if member:
+        price *= 0.95
+
+    return round(price, 2)
 
 
 def shipping_fee(weight_kg, express=False):
-    # TODO
-    pass
+    import math
+
+    extra_kg = math.ceil(weight_kg - 1)
+    fee = 80 + extra_kg * 25
+    fee = min(fee, 300)
+
+    if express:
+        fee *= 2
+
+    return fee
 
 
 def make_sku(name, category, number):
-    # TODO
-    pass
+    category_code = category.strip()[:3].upper()
+
+    initials = "".join(
+        word[0].upper()
+        for word in name.split()
+    )
+
+    return f"{category_code}-{initials}-{number:03d}"
