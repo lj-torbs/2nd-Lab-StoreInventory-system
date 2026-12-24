@@ -18,8 +18,32 @@ def inventory_summary(items):
     value = 0
     out = 0
     for item in items:
-        units = item["qty"]
-        value = value + item["price"] + item["qty"]
-        if item["qty"] > 0:
-            out = out + 1
+        units += item["qty"]
+        value += item["price"] * item["qty"]
+        if item["qty"] == 0:
+            out += 1
     return units, round(value, 2), out
+
+
+def inventory_summary(items):
+    units = 0
+    value = 0
+    out = 0
+    for item in items:
+        units += item["qty"]
+        value += item["price"] * item["qty"]
+        if item["qty"] == 0:
+            out += 1
+    return units, round(value, 2), out
+
+
+if __name__ == "__main__":
+    sample_items = [
+        {"sku": "BK-001", "name": "Atlas", "qty": 3, "price": 300.0, "category": "Books"},
+        {"sku": "EL-002", "name": "Mouse", "qty": 0, "price": 150.5, "category": "Electronics"},
+    ]
+
+    total_units, total_value, out_of_stock = inventory_summary(sample_items)
+    print(f"Total units: {total_units}")
+    print(f"Total value: {total_value}")
+    print(f"Out of stock: {out_of_stock}")
