@@ -26,20 +26,52 @@
 
 
 def format_price(amount):
-    # TODO
+    return f"P{amount:,.2f}"
     pass
 
 
 def unit_price(base, qty, member=False):
-    # TODO
+    if qty >= 50:
+        price = base * 0.80
+    elif qty >= 10:
+        price = base * 0.90
+    else:
+        price = float(base)
+
+    if member:
+        price *= 0.95
+
+    return round(price, 2)
     pass
 
 
 def shipping_fee(weight_kg, express=False):
-    # TODO
+    extra_kg = max(0.0, weight_kg - 1.0)
+    extra_units = math.ceil(extra_kg)
+    fee = min(300, 80 + extra_units * 25)
+
+    if express:
+        fee *= 2
+
+    return fee
     pass
 
 
 def make_sku(name, category, number):
-    # TODO
+   cat_code = "".join(category.split())[:3].upper()
+    name_code = "".join(word[0].upper() for word in name.split())
+    num_code = f"{int(number):03d}"
+    return f"{cat_code}-{name_code}-{num_code}"
+
+
+if __name__ == "__main__":
+    print(format_price(1250.5))
+    print(unit_price(100, 10, member=True))
+    print(shipping_fee(1.0))
+    print(shipping_fee(1.2))
+    print(shipping_fee(3))
+    print(shipping_fee(20, express=True))
+    print(make_sku("wireless mouse", "Computer Accessories", 7))
+    print(make_sku("  usb c  cable ", "Tech Gear", 12))
     pass
+
