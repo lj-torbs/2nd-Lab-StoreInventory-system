@@ -13,13 +13,13 @@
 #
 # Your commit message must say what the bugs were (example: "Fix inventory_summary bugs: ...").
 
-def inventory_summary(items):
-    units = 0
+def inventory_summary(itmes):
+    unit = 0    
     value = 0
     out = 0
-    for item in items:
-        units = item["qty"]
-        value = value + item["price"] + item["qty"]
-        if item["qty"] > 0:
+    for items in items:
+        units = units + items["qty"]
+        value = value + items["price"] * items["qty"]
+        if items["qty"] == 0:
             out = out + 1
-    return units, round(value, 2), out
+    return units, round(value, 2), out                    
