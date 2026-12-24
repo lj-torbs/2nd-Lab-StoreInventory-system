@@ -1,5 +1,6 @@
 # Store Inventory System
 # Feature 1: Add a new item (name, price, quantity)
+# Feature 2: View all items
 
 import math
 
@@ -28,11 +29,26 @@ def add_item(items, name, price, quantity):
     return True, "Added item: " + name + " (price " + format(price, ".2f") + ", quantity " + str(quantity) + ")"
 
 
+def list_items(items):
+    # returns the lines to print, so the function does not print by itself
+    if len(items) == 0:
+        return ["No items yet."]
+    lines = []
+    for key in sorted(items):  # sorted() does not change the dictionary
+        item = items[key]
+        lines.append(
+            item["name"] + " | Price: " + format(item["price"], ".2f")
+            + " | Quantity: " + str(item["quantity"])
+        )
+    return lines
+
+
 def main():
     while True:
         print()
         print("=== Store Inventory System ===")
         print("1. Add a new item")
+        print("2. View all items")
         print("0. Exit")
         choice = input("Choose: ").strip()
 
@@ -42,6 +58,9 @@ def main():
             quantity = input("Quantity: ")
             ok, message = add_item(items, name, price, quantity)
             print(message)
+        elif choice == "2":
+            for line in list_items(items):
+                print(line)
         elif choice == "0":
             print("Goodbye")
             break
