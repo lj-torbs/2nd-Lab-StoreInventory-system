@@ -14,12 +14,36 @@
 # Your commit message must say what the bugs were (example: "Fix inventory_summary bugs: ...").
 
 def inventory_summary(items):
-    units = 0
-    value = 0
-    out = 0
+    units = 0       # Stores the total quantity of all items
+    value = 0.0     # Stores the total stock value
+    out = 0         # Counts the out-of-stock items
+
     for item in items:
-        units = item["qty"]
-        value = value + item["price"] + item["qty"]
-        if item["qty"] > 0:
-            out = out + 1
+        qty = item["qty"]  # Gets the quantity of the current item
+
+        units += qty
+        # Adds the item's quantity to the total units
+
+        value += item["price"] * qty
+        # Multiplies price by quantity and adds it to the total value
+
+        if qty == 0:
+            out += 1
+            # Counts the item if its quantity is zero
+
     return units, round(value, 2), out
+    pass
+    # Returns total units, stock value rounded to 2 decimals, and out-of-stock count
+
+#TEST
+if __name__ == "__main__":
+    items = [
+        {"sku": "EL-001", "name": "Laptop", "qty": 5,
+         "price": 25000.0, "category": "Electronics"},
+        {"sku": "EL-002", "name": "Mouse", "qty": 10,
+         "price": 500.0, "category": "Electronics"},
+        {"sku": "OF-001", "name": "Notebook", "qty": 20,
+         "price": 50.0, "category": "Office Supplies"},
+    ]
+
+    print(inventory_summary(items))

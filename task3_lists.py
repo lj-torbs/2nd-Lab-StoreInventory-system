@@ -26,25 +26,104 @@
 
 
 def low_stock(items, threshold=5):
-    # TODO
+    result = []
+
+    for item in items:
+        if item["qty"] <= threshold:
+            result.append(item["name"])
+            # Adds the name if quantity is at or below the threshold
+
+    result.sort()
+    # Sorts names alphabetically
+
+    return sorted(result, key=lambda name: (next(item["qty"] for item in items if item["name"] == name), name))
     pass
+    # Returns names by lowest quantity first, then alphabetically
 
 
 def by_category(items):
-    # TODO
+    result = {}
+
+    for item in items:
+        category = item["category"]
+
+        if category not in result:
+            result[category] = []
+            # Creates a new category
+
+        result[category].append(item["name"])
+        # Adds the item name to its category
+
+    for category in result:
+        result[category].sort()
+        # Sorts names alphabetically
+
+    return result
     pass
+    # Returns the category dictionary
 
 
 def most_valuable(items, n=3):
-    # TODO
+    result = []
+
+    for item in items:
+        value = item["price"] * item["qty"]
+        result.append((item["name"], round(value, 2)))
+        # Calculates and stores stock value
+
+    result.sort(key=lambda x: (-x[1], x[0]))
+    # Sorts highest value first
+
+    return result[:n]
     pass
+    # Returns only the first n items
 
 
 def restock_plan(items, target=20):
-    # TODO
+    result = {}
+
+    for item in items:
+        if item["qty"] < target:
+            result[item["name"]] = target - item["qty"]
+            # Calculates how many items are needed
+
+    return result
     pass
+    # Returns the restock plan
 
 
 def category_totals(items):
-    # TODO
+    result = {}
+
+    for item in items:
+        category = item["category"]
+        value = item["price"] * item["qty"]
+
+        if category not in result:
+            result[category] = 0
+            # Creates a category total
+
+        result[category] += value
+        # Adds the stock value
+
+    for category in result:
+        result[category] = round(result[category], 2)
+        # Rounds the total to 2 decimal places
+
+    return result
     pass
+    # Returns the category totals
+
+
+# Practice code
+if __name__ == "__main__":
+    items = [
+        {"sku": "EL-001", "name": "Wireless Mouse", "qty": 4,
+         "price": 750.0, "category": "Electronics"}
+    ]
+
+    print(low_stock(items))
+    print(by_category(items))
+    print(most_valuable(items))
+    print(restock_plan(items))
+    print(category_totals(items))
